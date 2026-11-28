@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IAM Lab 2 Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical report a jury reads once, carefully
+   IDEA a scientific plate: one large annotated architecture figure, then numbered evidence plates
+   PICTURE the IAM architecture drawn as three trust bands around the lab.local forest
+   COLOUR white ground, ink #10131a, carmine for Tier 0 / AD, prussian for flows; night #0f1217
+   TYPE Literata for titles, Inter for text and labels
+   LAYOUT title + finding across the top, the figure full width beneath; evidence plates two-up on laptop, stacked on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15191c);--ink:light-dark(#15191c,#eceae4);--mute:light-dark(#6e6b64,#a9a59c);--rule:light-dark(#dad7cf,#33373b);--panel:light-dark(#faf8f4,#1c2125);--red:light-dark(#d9472b,#f0775e);--redt:light-dark(#fcefeb,#3a231d);--blue:light-dark(#3557a6,#8aa6e6);--bluet:light-dark(#eef2fa,#1f2740);--och:light-dark(#b57a06,#e2b14a);--ocht:light-dark(#f8ebcf,#3a3020);--teal:light-dark(#17798a,#5fbccc);--tealt:light-dark(#e4f1f3,#18313a);--grn:light-dark(#23805f,#5fd39a);--grnt:light-dark(#edf6f2,#18332a);--pur:light-dark(#8e3b8a,#d28ad0);--dark:#15191c;--ok:var(--grn);--warn:var(--och)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:clamp(26px,3.2vw,34px);font-weight:700;margin-bottom:14px}
+h3{font-size:20px;font-weight:600;margin:26px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--blue)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{border-bottom:1px solid var(--rule)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin:18px 0 0;color:var(--mute);font-size:15px}
+.meta b{color:var(--ink);font-weight:600}
+.lead{font-size:18px;margin-top:18px;max-width:78ch}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .scroll{display:flex;justify-content:safe center;gap:4px;align-items:center;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+#theme{margin-left:12px;flex:none;display:flex;gap:8px;align-items:center}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:10px 12px;border-radius:6px}
+nav a:hover,nav a:focus-visible{background:var(--panel);outline:none}
+.scroll{overflow-x:auto}
+.fig{border:1px solid var(--rule);border-radius:10px;background:var(--panel);padding:10px}
+.fig svg{display:block;width:100%;height:auto}
+svg text{font-family:Inter,system-ui,sans-serif;fill:var(--ink)}
+svg .lab{paint-order:stroke;stroke:var(--panel);stroke-width:5px;font-size:13px;fill:var(--blue);font-weight:500}
+svg .bandt{font-size:13px;fill:var(--mute);font-weight:600}
+.narrow{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{border:1px solid var(--rule);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{font-size:15px;margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td code,p code,li code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.nw{white-space:nowrap}
+.chip{display:inline-block;font-size:13px;padding:2px 8px;border-radius:20px;white-space:nowrap;font-weight:500}
+.done{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.todo{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.alt{background:var(--panel);border-block:1px solid var(--rule)}
+.qa{border-left:3px solid var(--blue);padding:2px 0 2px 18px;margin:22px 0}
+.qa h3{margin-top:0}
+.tree{font:14px/1.75 ui-monospace,Consolas,monospace;background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;overflow-x:auto;white-space:pre}
+.tree .ou{color:var(--blue);font-weight:600}.tree .t0{color:var(--red);font-weight:600}.tree .c{color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 28px;margin-top:20px}
+.step{display:flex;flex-direction:column;gap:10px}
+.step .n{font-family:Literata,Georgia,serif;font-size:15px;color:var(--red);font-weight:700}
+.step h3{margin:0;font-size:19px}
+.step p{font-size:15px;margin:0}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:8px;background:#000}
+figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.pending{border:2px dashed var(--warn);border-radius:8px;padding:22px 16px;color:var(--warn);font-size:14px;text-align:center;background:color-mix(in srgb,var(--warn) 6%,transparent)}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font:13.5px/1.6 ui-monospace,Consolas,monospace;overflow-x:auto;margin:0}
+.codehead{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px}
+button{font:inherit;font-size:14px;padding:10px 16px;min-height:44px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px;max-width:70ch}
+footer{font-size:14px;color:var(--mute)}
+.eb{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--red);margin-bottom:10px}
+.c-blue{color:var(--blue)}.c-och{color:var(--och)}.c-grn{color:var(--grn)}.c-pur{color:var(--pur)}.c-teal{color:var(--teal)}.c-mute{color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero svg{width:100%;height:auto;max-height:300px}
+.grid3 .card:nth-child(6n+1){background:var(--redt)}.grid3 .card:nth-child(6n+2){background:var(--ocht)}.grid3 .card:nth-child(6n+3){background:var(--grnt)}.grid3 .card:nth-child(6n+4){background:var(--bluet)}.grid3 .card:nth-child(6n+5){background:var(--tealt)}.grid3 .card:nth-child(6n){background:var(--redt)}
+.grid3 .card h3{color:var(--ink)}
+.callout{background:var(--redt);border:1px solid color-mix(in srgb,var(--red) 30%,transparent);border-radius:10px;padding:14px 18px;margin-top:18px}.callout p{margin:0;max-width:none}
+.qa:nth-of-type(2n){border-left-color:var(--och)}
+.alt{background:var(--panel)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:220px}}
+.top .wrap{text-align:center}.top .lead{margin-inline:auto}.meta{justify-content:center}
+.wrap>h2,.wrap>h3{text-align:center}.wrap>h2+p{text-align:center;margin-inline:auto}
+@media(min-width:901px){nav .scroll{flex-wrap:wrap;overflow:visible}}
+@media(max-width:900px){.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.grid2,.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.wide{display:none}.narrow{display:block}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:600;flex:none}}
+.nflow{display:flex;flex-direction:column;gap:6px}
+.nnode{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;background:var(--bg);font-size:14px}
+.nnode b{display:block;font-size:15px}
+.nnode.t0{border:2px solid var(--red);background:var(--redt)}
+.narr{font-size:13px;color:var(--blue);padding-left:14px;border-left:2px solid var(--blue);margin-left:16px}
+@page{size:A4;margin:12mm}@media print{nav,button,#theme{display:none}.band{padding:14px 0}.alt{background:none;border:0}.step,.card,figure,.qa,tr,.tree,.callout,.fig,.legend{break-inside:avoid}h2,h3{break-after:avoid;break-inside:avoid}h2{margin-top:6px}.tree{white-space:pre-wrap;font-size:12px}figure img{max-height:85mm;object-fit:contain}.top{border:0}}
+@media(prefers-reduced-motion:no-preference){.flow{stroke-dasharray:6 6;animation:dash 1.6s linear infinite}@keyframes dash{to{stroke-dashoffset:-24}}}
+
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px;text-align:left}
+.kpi{border:1px solid var(--rule);border-radius:10px;padding:14px 16px;background:var(--bg)}
+.kpi b{display:block;font-family:Literata,Georgia,serif;font-size:21px;margin-bottom:4px}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.j{background:var(--grnt)}.kpi.m{background:var(--ocht)}.kpi.l{background:var(--redt)}
+.figrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:16px}
+.figrow.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.scen{border:1px solid var(--rule);border-radius:10px;padding:18px 20px;margin-top:22px;background:var(--bg)}
+.scen h3{margin-top:0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:20px;margin-right:8px}
+.tag.j{background:var(--grnt);color:var(--grn)}.tag.m{background:var(--ocht);color:var(--och)}.tag.l{background:var(--redt);color:var(--red)}
+.diff{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin:12px 0;font-size:14px}
+.diff div{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;background:var(--panel)}
+.diff i{font-style:normal;color:var(--blue);font-size:20px}
+@media(max-width:760px){.kpis,.figrow,.figrow.three{grid-template-columns:minmax(0,1fr)}.diff{grid-template-columns:minmax(0,1fr)}.diff i{transform:rotate(90deg);justify-self:center}}
+@media print{.figrow{grid-template-columns:repeat(2,minmax(0,1fr))}.scen{break-inside:auto}}
+</style>
+</head>
+<body>
+
+<header class="band top"><div class="wrap">
+ <h1>Automated joiner, mover and leaver between HR, midPoint and Active Directory</h1>
+ <p class="lead">One line in the HR file is now enough. Within 60 seconds midPoint creates the AD account in the right groups, moves it when the department changes and disables it when the person leaves, without any manual action in Active Directory.</p>
+ <div class="meta">
+  <span>Lab 2 · <b>Identity Governance Implementation</b></span>
+  <span>Deliverable <b>JML_Automation_G2</b></span>
+  <span>Group <b>G2</b> · Ons Nagara, Wassim Saadli, Bilal El Eter, Moez Touil, Dhia Eddine Djebbi, Arij Ben Salem</span>
+  <span><b>ESPRIT</b> · 4CCE19 · 2026–2027</span>
+ </div>
+ <div class="kpis">
+  <div class="kpi j"><b>Joiner ✓</b><span>E003 added to the CSV → AD account created, enabled, member of GG_Engineering</span></div>
+  <div class="kpi m"><b>Mover ✓</b><span>E003 moved to Finance → GG_Engineering removed, GG_Finance added</span></div>
+  <div class="kpi l"><b>Leaver ✓</b><span>E003 set to inactive → account disabled, all groups removed, deletion after 90 days</span></div>
+ </div>
+</div></header>
+
+<nav aria-label="Sections"><div class="scroll">
+ <a href="#arch">Architecture</a><a href="#setup">Setup</a><a href="#hr">HR source</a><a href="#ldap">LDAP</a><a href="#ad">AD resource</a><a href="#map">Mappings</a><a href="#rbac">RBAC</a><a href="#jml">JML</a><a href="#mining">Role mining</a><a href="#issues">Issues</a>
+ <button type="button" id="theme" aria-label="Switch between day and night mode"><span id="tico">☾</span><span id="tlab">Night mode</span></button>
+</div></nav>
+
+<section class="band" id="arch"><div class="wrap">
+ <h2>Integration architecture: midPoint sits between the HR source and AD</h2>
+ <p>midPoint never lets HR write to AD directly. The CSV feeds midPoint users, roles decide which AD account and groups each user needs, and only midPoint writes to AD, through one delegated service account over LDAPS.</p>
+ 
+<div class="fig wide" role="img" aria-label="Integration architecture between AD and midPoint">
+<svg viewBox="0 0 1100 470" xmlns="http://www.w3.org/2000/svg">
+ <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs>
+ <rect x="8" y="8" width="640" height="454" rx="10" fill="var(--ocht)"/>
+ <text class="bandt" x="24" y="32" style="fill:var(--och)">IGA01 · Ubuntu VM · 192.168.1.x (DHCP, bridged)</text>
+ <rect x="668" y="8" width="424" height="454" rx="10" fill="var(--redt)"/>
+ <text class="bandt" x="684" y="32" style="fill:var(--red)">Tier 0 · SRV-VDC.lab.local · 192.168.1.10</text>
+ <rect x="30" y="52" width="596" height="390" rx="9" fill="none" stroke="var(--och)" stroke-dasharray="6 5"/>
+ <text class="bandt" x="46" y="74">Docker Compose stack</text>
+
+ <rect x="52" y="96" width="190" height="96" rx="9" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.5"/>
+ <text x="147" y="128" text-anchor="middle" font-weight="600" font-size="16">HR source</text>
+ <text x="147" y="150" text-anchor="middle" font-size="13" fill="var(--mute)">users.csv</text>
+ <text x="147" y="170" text-anchor="middle" font-size="12" fill="var(--mute)">/opt/midpoint/var/csv</text>
+
+ <rect x="300" y="96" width="306" height="236" rx="11" fill="var(--bg)" stroke="var(--blue)" stroke-width="2.2"/>
+ <text x="453" y="126" text-anchor="middle" font-weight="700" font-size="18" style="fill:var(--blue)">midPoint server</text>
+ <text x="453" y="148" text-anchor="middle" font-size="13" fill="var(--mute)">container midpoint_server · :8081</text>
+ <g font-size="13">
+  <rect x="318" y="162" width="270" height="30" rx="6" fill="var(--panel)"/><text x="330" y="182">HR Source · CSV connector · live sync 60 s</text>
+  <rect x="318" y="198" width="270" height="30" rx="6" fill="var(--panel)"/><text x="330" y="218">Users E00x · inbound mappings</text>
+  <rect x="318" y="234" width="270" height="30" rx="6" fill="var(--panel)"/><text x="330" y="254">Roles Engineering / Finance · autoassign</text>
+  <rect x="318" y="270" width="270" height="30" rx="6" fill="var(--panel)"/><text x="330" y="290">AD resource · AdLdapConnector</text>
+ </g>
+ <text x="453" y="320" text-anchor="middle" font-size="12" fill="var(--mute)">truststore keystore.jceks ← lab-SRV-VDC-CA</text>
+
+ <rect x="300" y="360" width="306" height="64" rx="9" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.5"/>
+ <text x="453" y="388" text-anchor="middle" font-weight="600" font-size="15">PostgreSQL repository</text>
+ <text x="453" y="408" text-anchor="middle" font-size="12" fill="var(--mute)">container midpoint_data</text>
+
+ <rect x="700" y="96" width="370" height="96" rx="11" fill="var(--bg)" stroke="var(--red)" stroke-width="2.2"/>
+ <text x="885" y="128" text-anchor="middle" font-weight="700" font-size="18" style="fill:var(--red)">Active Directory · lab.local</text>
+ <text x="885" y="150" text-anchor="middle" font-size="13">AD DS · LDAPS 636 · AD CS certificate</text>
+ <text x="885" y="170" text-anchor="middle" font-size="12" fill="var(--mute)">bind CN=midpoint-srv,OU=ServiceAccounts</text>
+
+ <rect x="700" y="230" width="176" height="110" rx="9" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.5"/>
+ <text x="788" y="258" text-anchor="middle" font-weight="600" font-size="15">OU=Employees</text>
+ <text x="788" y="282" text-anchor="middle" font-size="13" fill="var(--mute)">E001 · E002 · E003</text>
+ <text x="788" y="302" text-anchor="middle" font-size="12" fill="var(--mute)">created, updated,</text>
+ <text x="788" y="320" text-anchor="middle" font-size="12" fill="var(--mute)">disabled by midPoint</text>
+ <rect x="894" y="230" width="176" height="110" rx="9" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.5"/>
+ <text x="982" y="258" text-anchor="middle" font-weight="600" font-size="15">OU=Groups</text>
+ <text x="982" y="282" text-anchor="middle" font-size="13" fill="var(--mute)">GG_Engineering</text>
+ <text x="982" y="302" text-anchor="middle" font-size="13" fill="var(--mute)">GG_Finance</text>
+ <text x="982" y="320" text-anchor="middle" font-size="12" fill="var(--mute)">membership only</text>
+
+ <g fill="none" stroke="var(--blue)" stroke-width="2" marker-end="url(#ar)">
+  <path class="flow" d="M242 144H298"/>
+  <path class="flow" d="M606 285H650V144H698"/>
+  <path class="flow" d="M788 192V228"/>
+  <path class="flow" d="M982 192V228"/>
+  <path d="M453 332V358"/>
+ </g>
+ <text class="lab" x="270" y="134" text-anchor="middle">①</text>
+ <text class="lab" x="658" y="216">②</text>
+ <text class="lab" x="760" y="214">③</text>
+ <text class="lab" x="954" y="214">④</text>
+</svg></div>
+<div class="fig narrow"><div class="nflow">
+ <div class="nnode"><b>HR source · users.csv</b>/opt/midpoint/var/csv</div><div class="narr">① live sync every 60 s</div>
+ <div class="nnode"><b>midPoint (Docker, :8081)</b>inbound mappings → users → autoassigned roles → AdLdapConnector</div><div class="narr">② LDAPS 636 · bind midpoint-srv</div>
+ <div class="nnode t0"><b>Active Directory · lab.local</b>SRV-VDC · 192.168.1.10</div><div class="narr">③ accounts in OU=Employees · ④ membership in OU=Groups</div>
+</div></div>
+<div class="legend"><span>① CSV polled every 60 s</span><span>② LDAPS 636, certificate trusted by midPoint</span><span>③ account create / update / disable</span><span>④ add / remove group membership</span></div>
+
+ <h3>Components</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Component</th><th>Value</th><th>Role</th></tr></thead><tbody><tr><td data-l="Component">IGA platform</td><td data-l="Value">midPoint 4.10 in Docker Compose (<code>evolveum/midpoint</code>), UI on <code>http://localhost:8081/midpoint</code></td><td data-l="Role">Identity hub: users, roles, synchronization, audit</td></tr>
+<tr><td data-l="Component">Repository</td><td data-l="Value">PostgreSQL container <code>midpoint_data</code></td><td data-l="Role">Stores users, roles, shadows and audit trail</td></tr>
+<tr><td data-l="Component">HR source</td><td data-l="Value"><code>users.csv</code> on a host folder mounted at <code>/opt/midpoint/var/csv</code></td><td data-l="Role">Authoritative source: who joins, moves, leaves</td></tr>
+<tr><td data-l="Component">Target system</td><td data-l="Value">Active Directory <code>lab.local</code> on SRV-VDC (192.168.1.10)</td><td data-l="Role">Accounts in OU=Employees, groups in OU=Groups</td></tr>
+<tr><td data-l="Component">Transport</td><td data-l="Value">LDAPS 636, certificate issued by <code>lab-SRV-VDC-CA</code></td><td data-l="Role">Encrypted bind and provisioning</td></tr>
+<tr><td data-l="Component">Service account</td><td data-l="Value"><code>CN=midpoint-srv,OU=ServiceAccounts,DC=lab,DC=local</code></td><td data-l="Role">Only identity midPoint uses in AD, rights limited to two OUs</td></tr>
+</tbody></table></div>
+ <h3>Data flow of one change</h3>
+ <ul>
+  <li><b>① Read:</b> the live sync task polls <code>users.csv</code> every 60 s and detects a new, changed or removed row.</li>
+  <li><b>Correlate and map:</b> the row is matched to a midPoint user by <code>employeeId = name</code>; inbound mappings copy name, email, department, title and status.</li>
+  <li><b>Decide:</b> the department and status trigger the autoassignment of the Engineering or Finance role, or its removal.</li>
+  <li><b>② ③ ④ Write:</b> the role's inducement asks for an AD account and one group membership; midPoint creates, updates or disables the account and adds or removes the membership over LDAPS.</li>
+ </ul>
+</div></section>
+
+<section class="band alt" id="setup"><div class="wrap">
+ <h2>Setup: midPoint installed in Docker and connected to the lab network</h2>
+ <p>midPoint was installed from the official quick-start images with Docker Compose on the Ubuntu VM. The VM has a bridged adapter on 192.168.1.0/24, the same network as the domain controller.</p>
+ <div class="scroll"><table class=""><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody><tr><td data-l="Setting">Install method</td><td data-l="Value">Docker Compose: <code>midpoint_server</code> + <code>midpoint_data</code> (PostgreSQL)</td></tr>
+<tr><td data-l="Setting">Web port</td><td data-l="Value">8081 → 8080 (8080 was already used on the VM)</td></tr>
+<tr><td data-l="Setting">Persistent data</td><td data-l="Value"><code>~/midpoint/midpoint-home</code> → <code>/opt/midpoint/var</code>, <code>./csv</code> → <code>/opt/midpoint/var/csv</code></td></tr>
+<tr><td data-l="Setting">Name resolution</td><td data-l="Value"><code>extra_hosts</code>: SRV-VDC.lab.local and dc01.lab.local → 192.168.1.10</td></tr>
+<tr><td data-l="Setting">Start command</td><td data-l="Value"><code>docker compose up -d</code></td></tr>
+</tbody></table></div>
+ <div class="codehead"><b>docker-compose.yml, extra_hosts added to midpoint_server</b><button type="button" data-copy="c1">Copy</button></div><pre id="c1">    ports:
+      - 8081:8080
+    extra_hosts:
+      - &quot;SRV-VDC.lab.local:192.168.1.10&quot;
+      - &quot;dc01.lab.local:192.168.1.10&quot;</pre>
+ <div class="figrow"><figure><img src="img/net-dc.jpg" alt="DC side: static IP 192.168.1.10 and LDAPS port 636 listening" loading="lazy"><figcaption>Figure 1 · DC side: static IP 192.168.1.10 and LDAPS port 636 listening</figcaption></figure><figure><img src="img/net-ping.jpg" alt="Ubuntu VM on 192.168.1.0/24 reaches the DC: ping and LDAPS 636 succeed" loading="lazy"><figcaption>Figure 2 · Ubuntu VM on 192.168.1.0/24 reaches the DC: ping and LDAPS 636 succeed</figcaption></figure></div>
+ <div class="figrow"><figure><img src="img/compose.jpg" alt="docker-compose.yml of the midPoint stack with the extra_hosts entries" loading="lazy"><figcaption>Figure 3 · docker-compose.yml of the midPoint stack with the extra_hosts entries</figcaption></figure><figure><img src="img/net-getent.jpg" alt="The midPoint container resolves SRV-VDC.lab.local to 192.168.1.10" loading="lazy"><figcaption>Figure 4 · The midPoint container resolves SRV-VDC.lab.local to 192.168.1.10</figcaption></figure></div>
+</div></section>
+
+<section class="band" id="hr"><div class="wrap">
+ <h2>HR source: a CSV resource keyed on employeeId, polled every 60 seconds</h2>
+ <p>The HR system is simulated by <code>users.csv</code>. It is the authoritative source: midPoint reads it and never writes back.</p>
+ <div class="codehead"><b>users.csv (final state after the tests)</b><button type="button" data-copy="c2">Copy</button></div><pre id="c2">employeeId,firstName,lastName,email,department,jobTitle,status
+E001,Alice,Martin,alice.martin@lab.local,Engineering,Security Engineer,active
+E002,Bob,Chen,bob.chen@lab.local,Finance,Analyst,active
+E003,Sara,Ben Ali,sara.benali@lab.local,Finance,DevOps Engineer,inactive</pre>
+ <h3>Resource definition</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Parameter</th><th>Value</th><th>Why</th></tr></thead><tbody><tr><td data-l="Parameter">Name / connector</td><td data-l="Value">HR Source · ConnId CSV Connector</td><td data-l="Why">Native CSV support</td></tr>
+<tr><td data-l="Parameter">File path</td><td data-l="Value"><code>/opt/midpoint/var/csv/users.csv</code> (absolute)</td><td data-l="Why">Shared folder mounted from the host</td></tr>
+<tr><td data-l="Parameter">Unique ID and Name column</td><td data-l="Value"><code>employeeId</code></td><td data-l="Why">Primary identifier required by the lab; never changes when a name or email changes</td></tr>
+<tr><td data-l="Parameter">Object type</td><td data-l="Value">Account / default · mapped to midPoint <b>User</b></td><td data-l="Why">Each CSV row is one person</td></tr>
+<tr><td data-l="Parameter">Lifecycle state</td><td data-l="Value">Active (production)</td><td data-l="Why">Proposed would only simulate</td></tr>
+</tbody></table></div>
+ <div class="figrow"><figure><img src="img/hr-path.jpg" alt="CSV connector configured with the absolute path of users.csv" loading="lazy"><figcaption>Figure 5 · CSV connector configured with the absolute path of users.csv</figcaption></figure><figure><img src="img/hr-discovery.jpg" alt="employeeId chosen as Unique ID and Name column (primary identifier)" loading="lazy"><figcaption>Figure 6 · employeeId chosen as Unique ID and Name column (primary identifier)</figcaption></figure></div>
+ <div class="figrow"><figure><img src="img/hr-test.jpg" alt="Connection test of the HR resource: connector and schema OK" loading="lazy"><figcaption>Figure 7 · Connection test of the HR resource: connector and schema OK</figcaption></figure><figure><img src="img/hr-objtype.jpg" alt="Object type HR Employee: Account/default, default = true" loading="lazy"><figcaption>Figure 8 · Object type HR Employee: Account/default, default = true</figcaption></figure></div>
+ <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/hr-accounts.jpg" alt="First read: midPoint sees E001 and E002 in the CSV" loading="lazy"><figcaption>Figure 9 · First read: midPoint sees E001 and E002 in the CSV</figcaption></figure></figure>
+ <h3>Correlation and synchronization</h3>
+ <p>Correlation rule <code>match-by-employeeId</code>: a CSV row belongs to the user whose <code>name</code> equals its <code>employeeId</code> (exact match). The four reactions below drive the lifecycle:</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Situation</th><th>Action</th><th>Meaning</th></tr></thead><tbody><tr><td data-l="Situation">Unmatched</td><td data-l="Action">Add focus</td><td data-l="Meaning">New row, no user yet → create the user (<b>Joiner</b>)</td></tr>
+<tr><td data-l="Situation">Unlinked</td><td data-l="Action">Link</td><td data-l="Meaning">User exists but not linked → link it</td></tr>
+<tr><td data-l="Situation">Linked</td><td data-l="Action">Synchronize</td><td data-l="Meaning">Row changed → update the user (<b>Mover</b>, and <b>Leaver</b> when status becomes inactive)</td></tr>
+<tr><td data-l="Situation">Deleted</td><td data-l="Action">Inactivate focus</td><td data-l="Meaning">Row removed from HR → disable the user, keep it for audit</td></tr>
+</tbody></table></div>
+ <div class="figrow"><figure><img src="img/hr-correlation.jpg" alt="Correlation rule: user name = employeeId, exact match" loading="lazy"><figcaption>Figure 10 · Correlation rule: user name = employeeId, exact match</figcaption></figure><figure><img src="img/hr-sync.jpg" alt="Synchronization reactions of the HR resource" loading="lazy"><figcaption>Figure 11 · Synchronization reactions of the HR resource</figcaption></figure></div>
+ <h3>Import, then live synchronization every 60 seconds</h3>
+ <p>An <b>import task</b> created the users for the rows already in the file, then a recurring <b>live synchronization task</b> with an interval of <b>60 seconds</b> picks up every later change.</p>
+ <div class="figrow"><figure><img src="img/hr-linked.jpg" alt="After the import: both HR accounts linked to their users E001 and E002" loading="lazy"><figcaption>Figure 12 · After the import: both HR accounts linked to their users E001 and E002</figcaption></figure><figure><img src="img/hr-account.jpg" alt="HR account E001 with the attributes read from the CSV" loading="lazy"><figcaption>Figure 13 · HR account E001 with the attributes read from the CSV</figcaption></figure></div>
+ <div class="figrow"><figure><img src="img/hr-livesync.jpg" alt="Live synchronization task: interval 60 seconds" loading="lazy"><figcaption>Figure 14 · Live synchronization task: interval 60 seconds</figcaption></figure><figure><img src="img/hr-livesync-run.jpg" alt="HR Live Sync running, next run in less than a minute" loading="lazy"><figcaption>Figure 15 · HR Live Sync running, next run in less than a minute</figcaption></figure></div>
+</div></section>
+
+<section class="band alt" id="ldap"><div class="wrap">
+ <h2>LDAP connection: LDAPS 636 with a trusted certificate and a delegated account</h2>
+ <div class="scroll"><table class=""><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody><tr><td data-l="Parameter">Connector</td><td data-l="Value"><code>com.evolveum.polygon.connector.ldap.ad.AdLdapConnector</code> (bundle <code>com.evolveum.polygon.connector.ldap</code>)</td></tr>
+<tr><td data-l="Parameter">Host</td><td data-l="Value"><code>SRV-VDC.lab.local</code> (alias <code>dc01.lab.local</code>)</td></tr>
+<tr><td data-l="Parameter">Port / security</td><td data-l="Value">636 / ssl (LDAPS from the first byte)</td></tr>
+<tr><td data-l="Parameter">Bind DN</td><td data-l="Value"><code>CN=midpoint-srv,OU=ServiceAccounts,DC=lab,DC=local</code></td></tr>
+<tr><td data-l="Parameter">Base context</td><td data-l="Value"><code>DC=lab,DC=local</code></td></tr>
+<tr><td data-l="Parameter">Managed association</td><td data-l="Value"><code>"user"+memberOf ↔ "group"+member</code></td></tr>
+<tr><td data-l="Parameter">Trust</td><td data-l="Value">Certificate of SRV-VDC (issuer <code>lab-SRV-VDC-CA</code>) imported in <code>/opt/midpoint/var/keystore.jceks</code></td></tr>
+</tbody></table></div>
+ <p style="margin-top:14px">We used <b>AdLdapConnector</b>, the Active Directory variant of the same Evolveum LDAP connector bundle, because it writes AD passwords (<code>unicodePwd</code>) and the disabled flag (<code>userAccountControl</code>) natively: both are needed by the joiner and the leaver.</p>
+ <h3>Service account with least privilege</h3>
+ <p><code>midpoint-srv</code> is a normal domain user, not a Domain Admin. Full control was delegated only on the two OUs midPoint manages:</p>
+ <div class="codehead"><b>Delegation on SRV-VDC</b><button type="button" data-copy="c3">Copy</button></div><pre id="c3">dsacls &quot;OU=Employees,DC=lab,DC=local&quot; /I:T /G &quot;LAB\midpoint-srv:GA&quot;
+dsacls &quot;OU=Groups,DC=lab,DC=local&quot;    /I:T /G &quot;LAB\midpoint-srv:GA&quot;</pre>
+ <h3>Certificate trust</h3>
+ <div class="codehead"><b>Certificate exported from LDAPS and imported into midPoint</b><button type="button" data-copy="c4">Copy</button></div><pre id="c4">echo | openssl s_client -connect 192.168.1.10:636 2&gt;/dev/null | openssl x509 -out ~/midpoint/midpoint-home/srv-vdc.crt
+docker compose exec midpoint_server keytool -importcert -noprompt -trustcacerts -alias srv-vdc-ldaps \
+  -file /opt/midpoint/var/srv-vdc.crt -keystore /opt/midpoint/var/keystore.jceks -storetype jceks -storepass changeit
+docker compose restart midpoint_server</pre>
+ <div class="figrow"><figure><img src="img/net-cert.jpg" alt="LDAPS certificate: CN and SAN SRV-VDC.lab.local, issued by lab-SRV-VDC-CA" loading="lazy"><figcaption>Figure 16 · LDAPS certificate: CN and SAN SRV-VDC.lab.local, issued by lab-SRV-VDC-CA</figcaption></figure><figure><img src="img/net-keytool.jpg" alt="Certificate added to the midPoint keystore" loading="lazy"><figcaption>Figure 17 · Certificate added to the midPoint keystore</figcaption></figure></div>
+ <div class="figrow"><figure><img src="img/ad-basic.jpg" alt="AD resource created with AdLdapConnector, lifecycle Active" loading="lazy"><figcaption>Figure 18 · AD resource created with AdLdapConnector, lifecycle Active</figcaption></figure><figure><img src="img/ad-discovery.jpg" alt="Discovery: base context DC=lab,DC=local and user/group association pair" loading="lazy"><figcaption>Figure 19 · Discovery: base context DC=lab,DC=local and user/group association pair</figcaption></figure></div>
+ <div class="figrow"><figure><img src="img/ad-test.jpg" alt="Connection test of the AD resource: all checks green over LDAPS" loading="lazy"><figcaption>Figure 20 · Connection test of the AD resource: all checks green over LDAPS</figcaption></figure><figure><img src="img/ad-schema.jpg" alt="Object classes kept: user, group, organizationalUnit" loading="lazy"><figcaption>Figure 21 · Object classes kept: user, group, organizationalUnit</figcaption></figure></div>
+</div></section>
+
+<section class="band" id="ad"><div class="wrap">
+ <h2>AD resource definitions: accounts in Employees, groups in Groups</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Object type</th><th>Kind / intent</th><th>Object class</th><th>Delineation (base context)</th><th>midPoint type</th></tr></thead><tbody><tr><td data-l="Object type">AD Account</td><td data-l="Kind / intent">Account / default</td><td data-l="Object class">user</td><td data-l="Delineation (base context)"><code>OU=Employees,DC=lab,DC=local</code></td><td data-l="midPoint type">User</td></tr>
+<tr><td data-l="Object type">AD Group</td><td data-l="Kind / intent">Entitlement / group</td><td data-l="Object class">group</td><td data-l="Delineation (base context)"><code>OU=Groups,DC=lab,DC=local</code></td><td data-l="midPoint type">Role</td></tr>
+</tbody></table></div>
+ <p style="margin-top:14px">Delineating both object types to their OU means midPoint never sees, changes or deletes built-in accounts such as <code>Administrator</code> or <code>midpoint-srv</code>.</p>
+ <p>The <b>association type</b> <code>groupMembership</code> (subject AD Account, object AD Group, reference attribute <code>group</code>) lets a role put an account into a group and take it out again. Tolerance is left at its default: midPoint removes the memberships it granted and leaves groups added by hand untouched.</p>
+ <div class="figrow"><figure><img src="img/ad-delineation.jpg" alt="AD Account delineated to OU=Employees through a base-context filter" loading="lazy"><figcaption>Figure 22 · AD Account delineated to OU=Employees through a base-context filter</figcaption></figure><figure><img src="img/ad-objtypes.jpg" alt="The two object types: AD Account and AD Group" loading="lazy"><figcaption>Figure 23 · The two object types: AD Account and AD Group</figcaption></figure></div>
+ <div class="figrow"><figure><img src="img/ad-groups-preview.jpg" alt="AD Group preview: only GG_Engineering and GG_Finance are in scope" loading="lazy"><figcaption>Figure 24 · AD Group preview: only GG_Engineering and GG_Finance are in scope</figcaption></figure><figure><img src="img/ad-assoc.jpg" alt="Association groupMembership based on the reference attribute group" loading="lazy"><figcaption>Figure 25 · Association groupMembership based on the reference attribute group</figcaption></figure></div>
+</div></section>
+
+<section class="band alt" id="map"><div class="wrap">
+ <h2>Attribute mappings: HR → midPoint user → AD account</h2>
+ <p>Mappings are the translation rules of the IGA. <b>Inbound</b> mappings copy HR data into the midPoint user; <b>outbound</b> mappings build the AD account from the user. Strong mappings are re-applied on every change, which is what makes the mover automatic.</p>
+ <h3>Inbound (HR CSV → midPoint user)</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Mapping</th><th>CSV column</th><th>User property</th><th>Expression</th></tr></thead><tbody><tr><td data-l="Mapping">employeeId-to-name</td><td data-l="CSV column">employeeId</td><td data-l="User property">name</td><td data-l="Expression">As is</td></tr>
+<tr><td data-l="Mapping">firstName-to-givenName</td><td data-l="CSV column">firstName</td><td data-l="User property">givenName</td><td data-l="Expression">As is</td></tr>
+<tr><td data-l="Mapping">lastName-to-familyName</td><td data-l="CSV column">lastName</td><td data-l="User property">familyName</td><td data-l="Expression">As is</td></tr>
+<tr><td data-l="Mapping">email-to-emailAddress</td><td data-l="CSV column">email</td><td data-l="User property">emailAddress</td><td data-l="Expression">As is</td></tr>
+<tr><td data-l="Mapping">department-to-orgUnit</td><td data-l="CSV column">department</td><td data-l="User property">organizationalUnit</td><td data-l="Expression">As is</td></tr>
+<tr><td data-l="Mapping">jobTitle-to-title</td><td data-l="CSV column">jobTitle</td><td data-l="User property">title</td><td data-l="Expression">As is</td></tr>
+<tr><td data-l="Mapping">status-to-administrativeStatus</td><td data-l="CSV column">status</td><td data-l="User property">activation/administrativeStatus</td><td data-l="Expression">MEL: <code>input == 'active' ? 'enabled' : 'disabled'</code></td></tr>
+</tbody></table></div>
+ <div class="figrow"><figure><img src="img/hr-inbound.jpg" alt="Inbound mappings of the HR resource" loading="lazy"><figcaption>Figure 26 · Inbound mappings of the HR resource</figcaption></figure><figure><img src="img/hr-status.jpg" alt="Status mapping written in MEL (strong)" loading="lazy"><figcaption>Figure 27 · Status mapping written in MEL (strong)</figcaption></figure></div>
+ <h3>Outbound (midPoint user → AD account)</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Mapping</th><th>User property</th><th>AD attribute</th><th>Expression</th><th>Result for E001</th></tr></thead><tbody><tr><td data-l="Mapping">name-to-dn</td><td data-l="User property">name</td><td data-l="AD attribute">dn</td><td data-l="Expression">MEL: <code>'CN=' + focus.name + ',OU=Employees,DC=lab,DC=local'</code></td><td data-l="Result for E001">CN=E001,OU=Employees,…</td></tr>
+<tr><td data-l="Mapping">name-to-sAMAccountName</td><td data-l="User property">name</td><td data-l="AD attribute">sAMAccountName</td><td data-l="Expression">As is</td><td data-l="Result for E001">E001</td></tr>
+<tr><td data-l="Mapping">email-to-upn</td><td data-l="User property">emailAddress</td><td data-l="AD attribute">userPrincipalName</td><td data-l="Expression">As is</td><td data-l="Result for E001">alice.martin@lab.local</td></tr>
+<tr><td data-l="Mapping">givenName-to-givenName</td><td data-l="User property">givenName</td><td data-l="AD attribute">givenName</td><td data-l="Expression">As is</td><td data-l="Result for E001">Alice</td></tr>
+<tr><td data-l="Mapping">familyName-to-sn</td><td data-l="User property">familyName</td><td data-l="AD attribute">sn</td><td data-l="Expression">As is</td><td data-l="Result for E001">Martin</td></tr>
+<tr><td data-l="Mapping">email-to-mail</td><td data-l="User property">emailAddress</td><td data-l="AD attribute">mail</td><td data-l="Expression">As is</td><td data-l="Result for E001">alice.martin@lab.local</td></tr>
+<tr><td data-l="Mapping">title-to-title</td><td data-l="User property">title</td><td data-l="AD attribute">title</td><td data-l="Expression">As is</td><td data-l="Result for E001">Security Engineer</td></tr>
+<tr><td data-l="Mapping">orgUnit-to-department</td><td data-l="User property">organizationalUnit</td><td data-l="AD attribute">department</td><td data-l="Expression">As is</td><td data-l="Result for E001">Engineering</td></tr>
+</tbody></table></div>
+ <p style="margin-top:14px">The DN uses the employeeId, not the person's name: it never changes, so a mover or a name change never renames or moves the AD object.</p>
+ <h3>Activation and credentials</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Rule</th><th>Setting</th><th>Effect</th></tr></thead><tbody><tr><td data-l="Rule">Administrative status</td><td data-l="Setting">Outbound, strong, as is</td><td data-l="Effect">User disabled → <code>userAccountControl</code> ACCOUNTDISABLE in AD</td></tr>
+<tr><td data-l="Rule">Disable instead of delete</td><td data-l="Setting">Outbound activation rule</td><td data-l="Effect">Losing the role disables the account instead of deleting it</td></tr>
+<tr><td data-l="Rule">Delayed delete</td><td data-l="Setting">Delete after 90 days</td><td data-l="Effect">Disabled account kept 90 days for review, then deleted</td></tr>
+<tr><td data-l="Rule">Password</td><td data-l="Setting">Outbound, weak, Generate</td><td data-l="Effect">Random temporary password set only when the account is created</td></tr>
+</tbody></table></div>
+ <div class="figrow"><figure><img src="img/ad-outbound.jpg" alt="Outbound mappings of the AD Account" loading="lazy"><figcaption>Figure 28 · Outbound mappings of the AD Account</figcaption></figure><figure><img src="img/ad-activation.jpg" alt="Administrative status pushed to AD (strong)" loading="lazy"><figcaption>Figure 29 · Administrative status pushed to AD (strong)</figcaption></figure></div>
+ <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/ad-credentials.jpg" alt="Temporary password: weak mapping with the Generate evaluator" loading="lazy"><figcaption>Figure 30 · Temporary password: weak mapping with the Generate evaluator</figcaption></figure></figure>
+</div></section>
+
+<section class="band" id="rbac"><div class="wrap">
+ <h2>RBAC model: one business role per department, one AD group per role</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Role</th><th>Type</th><th>Inducement (what it grants)</th><th>AD group</th><th>Autoassigned when</th></tr></thead><tbody><tr><td data-l="Role">Engineering</td><td data-l="Type">Business role</td><td data-l="Inducement (what it grants)">AD Account + membership</td><td data-l="AD group"><code>CN=GG_Engineering,OU=Groups,DC=lab,DC=local</code></td><td data-l="Autoassigned when">organizationalUnit = Engineering and user enabled</td></tr>
+<tr><td data-l="Role">Finance</td><td data-l="Type">Business role</td><td data-l="Inducement (what it grants)">AD Account + membership</td><td data-l="AD group"><code>CN=GG_Finance,OU=Groups,DC=lab,DC=local</code></td><td data-l="Autoassigned when">organizationalUnit = Finance and user enabled</td></tr>
+</tbody></table></div>
+ <p style="margin-top:14px">Nobody assigns these roles by hand. The condition is a <b>mapping condition</b>, not only a selector filter: a selector would assign the role but never take it back, which would break the mover and the leaver. Role autoassignment is also switched on globally in <i>System → Role management</i>.</p>
+ <div class="codehead"><b>Autoassign block of the Engineering role (Finance is identical with "Finance")</b><button type="button" data-copy="c5">Copy</button></div><pre id="c5">&lt;autoassign&gt;
+  &lt;enabled&gt;true&lt;/enabled&gt;
+  &lt;focus&gt;
+    &lt;selector&gt;&lt;type&gt;UserType&lt;/type&gt;&lt;/selector&gt;
+    &lt;mapping&gt;
+      &lt;name&gt;engineering-active-users&lt;/name&gt;
+      &lt;strength&gt;strong&lt;/strength&gt;
+      &lt;source&gt;&lt;path&gt;organizationalUnit&lt;/path&gt;&lt;/source&gt;
+      &lt;source&gt;&lt;path&gt;activation/administrativeStatus&lt;/path&gt;&lt;/source&gt;
+      &lt;condition&gt;&lt;filter&gt;&lt;filter&gt;
+        &lt;q:text&gt;organizationalUnit = &quot;Engineering&quot; and activation/administrativeStatus = &quot;enabled&quot;&lt;/q:text&gt;
+      &lt;/filter&gt;&lt;/filter&gt;&lt;/condition&gt;
+    &lt;/mapping&gt;
+  &lt;/focus&gt;
+&lt;/autoassign&gt;</pre>
+ <div class="figrow"><figure><img src="img/role-eng.jpg" alt="Engineering role: inducement AD Account + GG_Engineering" loading="lazy"><figcaption>Figure 31 · Engineering role: inducement AD Account + GG_Engineering</figcaption></figure><figure><img src="img/role-fin-membership.jpg" alt="Finance role: membership GG_Finance only" loading="lazy"><figcaption>Figure 32 · Finance role: membership GG_Finance only</figcaption></figure></div>
+ <div class="figrow"><figure><img src="img/roles-list.jpg" alt="The role catalog: Engineering and Finance business roles" loading="lazy"><figcaption>Figure 33 · The role catalog: Engineering and Finance business roles</figcaption></figure><figure><img src="img/role-mgmt.jpg" alt="Role management in the system configuration" loading="lazy"><figcaption>Figure 34 · Role management in the system configuration</figcaption></figure></div>
+</div></section>
+
+<section class="band alt" id="jml"><div class="wrap">
+ <h2>JML scenarios: tested end to end with a new employee, E003</h2>
+ <p>Each test was a single change in <code>users.csv</code>. Nothing was touched in midPoint or AD: the live sync task picked the change up within 60 s and the results were read on the DC with <code>Get-ADUser</code>.</p>
+
+ <div class="scen"><h3><span class="tag j">Initial provisioning</span>E001 and E002 pushed to AD</h3>
+  <p>After the roles were enabled, a reconciliation of the two existing users created their AD accounts in OU=Employees with all attributes and the group of their department.</p>
+  <div class="figrow"><figure><img src="img/reconcile-ok.jpg" alt="Reconciliation: E001 and E002 each own 2 accounts (HR + AD)" loading="lazy"><figcaption>Figure 35 · Reconciliation: E001 and E002 each own 2 accounts (HR + AD)</figcaption></figure><figure><img src="img/ev-provision.jpg" alt="Evidence on the DC: E001 in GG_Engineering, E002 in GG_Finance" loading="lazy"><figcaption>Figure 36 · Evidence on the DC: E001 in GG_Engineering, E002 in GG_Finance</figcaption></figure></div>
+ </div>
+
+ <div class="scen"><h3><span class="tag j">Joiner</span>a new row with status=active</h3>
+  <div class="codehead"><b>HR change</b><button type="button" data-copy="c6">Copy</button></div><pre id="c6">echo &quot;E003,Sara,Ben Ali,sara.benali@lab.local,Engineering,DevOps Engineer,active&quot; &gt;&gt; ~/midpoint/csv/users.csv</pre>
+  <div class="diff"><div>No E003 anywhere</div><i>→</i><div>User E003, role Engineering, AD account <b>enabled</b>, member of <b>GG_Engineering</b>, temporary password generated and emailed</div></div>
+  <div class="figrow"><figure><img src="img/j-csv.jpg" alt="HR file with the new employee E003" loading="lazy"><figcaption>Figure 37 · HR file with the new employee E003</figcaption></figure><figure><img src="img/j-ad.jpg" alt="E003 created in AD automatically, enabled, in GG_Engineering" loading="lazy"><figcaption>Figure 38 · E003 created in AD automatically, enabled, in GG_Engineering</figcaption></figure></div>
+  <h3>Temporary password sent by email notification</h3>
+  <p>The password is generated when the account is created (weak <i>Generate</i> mapping). An <b>account password notifier</b> then sends it to the new employee's email address. In the lab, the mail transport writes the messages to a file on the midPoint server, which plays the role of the mailbox. A second joiner, E004, was used to show it.</p>
+  <div class="codehead"><b>Notification configuration (System configuration)</b><button type="button" data-copy="c9">Copy</button></div><pre id="c9">&lt;notificationConfiguration&gt;
+  &lt;handler&gt;
+    &lt;accountPasswordNotifier&gt;
+      &lt;recipientExpression&gt;&lt;path&gt;$requestee/emailAddress&lt;/path&gt;&lt;/recipientExpression&gt;
+      &lt;transport&gt;file&lt;/transport&gt;
+    &lt;/accountPasswordNotifier&gt;
+  &lt;/handler&gt;
+&lt;/notificationConfiguration&gt;
+&lt;messageTransportConfiguration&gt;
+  &lt;file&gt;
+    &lt;name&gt;file&lt;/name&gt;
+    &lt;file&gt;/opt/midpoint/var/notifications.log&lt;/file&gt;
+  &lt;/file&gt;
+&lt;/messageTransportConfiguration&gt;</pre>
+  <div class="codehead"><b>Joiner E004 and reading the mailbox</b><button type="button" data-copy="c10">Copy</button></div><pre id="c10">echo &quot;E004,Lina,Haddad,lina.haddad@lab.local,Finance,Accountant,active&quot; &gt;&gt; ~/midpoint/csv/users.csv
+docker compose exec midpoint_server cat /opt/midpoint/var/notifications.log</pre>
+  <div class="figrow"><div class="pending">Screenshot coming · notification configuration saved in midPoint</div><div class="pending">Screenshot coming · notifications.log with the temporary password sent to lina.haddad@lab.local</div></div>
+ </div>
+
+ <div class="scen"><h3><span class="tag m">Mover</span>department Engineering → Finance</h3>
+  <div class="codehead"><b>HR change</b><button type="button" data-copy="c7">Copy</button></div><pre id="c7">sed -i &#x27;/^E003,/s/,Engineering,/,Finance,/&#x27; ~/midpoint/csv/users.csv</pre>
+  <div class="diff"><div>department Engineering · memberOf GG_Engineering</div><i>→</i><div>department <b>Finance</b> · memberOf <b>GG_Finance</b> only</div></div>
+  <div class="figrow"><figure><img src="img/m-csv.jpg" alt="HR file: E003 moved to Finance" loading="lazy"><figcaption>Figure 39 · HR file: E003 moved to Finance</figcaption></figure><figure><img src="img/m-ad.jpg" alt="AD: department updated, GG_Engineering removed, GG_Finance added" loading="lazy"><figcaption>Figure 40 · AD: department updated, GG_Engineering removed, GG_Finance added</figcaption></figure></div>
+ </div>
+
+ <div class="scen"><h3><span class="tag l">Leaver</span>status=inactive</h3>
+  <div class="codehead"><b>HR change</b><button type="button" data-copy="c8">Copy</button></div><pre id="c8">sed -i &#x27;/^E003,/s/,active$/,inactive/&#x27; ~/midpoint/csv/users.csv</pre>
+  <div class="diff"><div>Enabled True · memberOf GG_Finance</div><i>→</i><div>Enabled <b>False</b> · memberOf <b>{}</b> · kept 90 days for review</div></div>
+  <div class="figrow"><figure><img src="img/l-csv.jpg" alt="HR file: E003 status set to inactive" loading="lazy"><figcaption>Figure 41 · HR file: E003 status set to inactive</figcaption></figure><figure><img src="img/l-ad.jpg" alt="AD: account disabled, every group membership removed, object kept" loading="lazy"><figcaption>Figure 42 · AD: account disabled, every group membership removed, object kept</figcaption></figure></div>
+  <p>The account is <b>disabled, not deleted</b>: the AD evidence above shows E003 still present with Enabled = False, and the <i>Delayed delete</i> rule keeps the disabled account <b>90 days</b> for review before midPoint deletes it.</p>
+  <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/l-90d.jpg" alt="Delayed delete: the disabled account is deleted only after 90 days" loading="lazy"><figcaption>Figure 43 · Delayed delete: the disabled account is deleted only after 90 days</figcaption></figure></figure>
+ </div>
+
+ <h3>Why it works</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Step</th><th>Joiner</th><th>Mover</th><th>Leaver</th></tr></thead><tbody><tr><td data-l="Step">HR row</td><td data-l="Joiner">new, active</td><td data-l="Mover">department changed</td><td data-l="Leaver">status inactive</td></tr>
+<tr><td data-l="Step">Sync reaction</td><td data-l="Joiner">Unmatched → Add focus</td><td data-l="Mover">Linked → Synchronize</td><td data-l="Leaver">Linked → Synchronize</td></tr>
+<tr><td data-l="Step">User</td><td data-l="Joiner">created, enabled</td><td data-l="Mover">organizationalUnit updated</td><td data-l="Leaver">disabled</td></tr>
+<tr><td data-l="Step">Role</td><td data-l="Joiner">Engineering assigned</td><td data-l="Mover">Engineering removed, Finance assigned</td><td data-l="Leaver">Finance removed</td></tr>
+<tr><td data-l="Step">AD account</td><td data-l="Joiner">created, temporary password emailed</td><td data-l="Mover">department updated</td><td data-l="Leaver">disabled (not deleted)</td></tr>
+<tr><td data-l="Step">AD groups</td><td data-l="Joiner">+ GG_Engineering</td><td data-l="Mover">− GG_Engineering, + GG_Finance</td><td data-l="Leaver">all removed</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="mining"><div class="wrap">
+ <h2>Role mining confirms the catalog matches real access</h2>
+ <p>An attribute-based role analysis session (<b>RoleMining-Departments</b>) was run on the HR employees only (<code>name startsWith "E"</code>). Thresholds were lowered to 2 users and 1 role because the test population is three people.</p>
+ <div class="figrow"><figure><img src="img/rm-type.jpg" alt="Categorization approach: attribute based" loading="lazy"><figcaption>Figure 44 · Categorization approach: attribute based</figcaption></figure><figure><img src="img/rm-cluster.jpg" alt="Clustering settings: 80 % similarity, 2 users, 1 role" loading="lazy"><figcaption>Figure 45 · Clustering settings: 80 % similarity, 2 users, 1 role</figcaption></figure></div>
+ <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/rm-result.jpg" alt="Session closed: 1 cluster of 2 users, no redundant role found" loading="lazy"><figcaption>Figure 46 · Session closed: 1 cluster of 2 users, no redundant role found</figcaption></figure></figure>
+ <p>The session found one cluster and a possible reduction of 0 %: the Engineering and Finance roles already match the real group memberships, so there is nothing to merge. On a production AD with hundreds of users, the same session would surface recurring group combinations to turn into new business roles, which is how the catalog is bootstrapped.</p>
+</div></section>
+
+<section class="band alt" id="issues"><div class="wrap">
+ <h2>Problems met and how we solved them</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody><tr><td data-l="Symptom">Quick-start stack failed, port 8080 in use</td><td data-l="Cause">Second stack started by the quick-start script</td><td data-l="Fix">Kept one Compose stack, published on 8081</td></tr>
+<tr><td data-l="Symptom">Import task: <i>reserved identifier: import</i></td><td data-l="Cause">Groovy is disabled; only MEL and Safe velocity are allowed</td><td data-l="Fix">Rewrote the status mapping in MEL</td></tr>
+<tr><td data-l="Symptom">Container could not resolve SRV-VDC.lab.local</td><td data-l="Cause">No AD DNS inside Docker</td><td data-l="Fix"><code>extra_hosts</code> entry; connect by name so the certificate matches</td></tr>
+<tr><td data-l="Symptom">Bind failed, LDAP error 49 / data 52e</td><td data-l="Cause">Wrong password for midpoint-srv</td><td data-l="Fix">Reset the service account password</td></tr>
+<tr><td data-l="Symptom">Entitlements list empty</td><td data-l="Cause">Base-context filter not saved on AD Group</td><td data-l="Fix">Filter <code>attributes/dn = "OU=Groups,…"</code>, checked with Preview</td></tr>
+<tr><td data-l="Symptom">E002: conflicting object CN=$input</td><td data-l="Cause">Velocity did not resolve <code>$input</code> in the DN</td><td data-l="Fix">DN mapping rewritten in MEL</td></tr>
+<tr><td data-l="Symptom">Roles never assigned</td><td data-l="Cause">Autoassignment disabled globally</td><td data-l="Fix">Enabled in Role management</td></tr>
+<tr><td data-l="Symptom">Mover would keep old group</td><td data-l="Cause">Selector filters assign but never unassign</td><td data-l="Fix">Condition moved into a strong mapping</td></tr>
+</tbody></table></div>
+ <h3>Choices that differ from the statement</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Statement</th><th>Our lab</th><th>Reason</th></tr></thead><tbody><tr><td data-l="Statement">Host dc01.lab.local</td><td data-l="Our lab">SRV-VDC.lab.local (dc01 kept as alias)</td><td data-l="Reason">Real name of the DC built in Lab 1; the certificate is issued for it</td></tr>
+<tr><td data-l="Statement">CN=midpoint-svc</td><td data-l="Our lab">CN=midpoint-srv</td><td data-l="Reason">Name of the account created in Lab 1</td></tr>
+<tr><td data-l="Statement">Write access to OU=Users</td><td data-l="Our lab">OU=Employees and OU=Groups</td><td data-l="Reason">CN=Users is a container, not an OU; group changes need write access on Groups</td></tr>
+<tr><td data-l="Statement">LdapConnector</td><td data-l="Our lab">AdLdapConnector, same bundle</td><td data-l="Reason">Native AD passwords and account disable</td></tr>
+</tbody></table></div>
+ <h3>Evidence of the troubleshooting</h3>
+ <div class="figrow"><figure><img src="img/ad-bind-error.jpg" alt="Bind refused before the fix: LDAP error 49, data 52e (invalid credentials)" loading="lazy"><figcaption>Figure 47 · Bind refused before the fix: LDAP error 49, data 52e (invalid credentials)</figcaption></figure><figure><img src="img/pwd-reset.jpg" alt="Fix: service account password reset and account enabled on the DC" loading="lazy"><figcaption>Figure 48 · Fix: service account password reset and account enabled on the DC</figcaption></figure></div>
+ <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/conflict.jpg" alt="DN conflict CN=$input before the DN mapping was rewritten in MEL" loading="lazy"><figcaption>Figure 49 · DN conflict CN=$input before the DN mapping was rewritten in MEL</figcaption></figure></figure>
+</div></section>
+
+<footer class="band top"><div class="wrap">IAM project · Lab 2 Identity Governance Implementation · Group G2 · ESPRIT 4CCE19 2026–2027</div></footer>
+
+<script>
+{
+ const root = document.documentElement;
+ const setT = t => { root.dataset.theme = t; document.getElementById('tlab').textContent = t === 'dark' ? 'Day mode' : 'Night mode'; document.getElementById('tico').textContent = t === 'dark' ? '☀' : '☾'; };
+ let saved = null; try { saved = localStorage.getItem('iam-theme'); } catch (e) {}
+ setT(saved === 'dark' ? 'dark' : 'light');
+ document.getElementById('theme').addEventListener('click', () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; setT(t); try { localStorage.setItem('iam-theme', t); } catch (e) {} });
+ for (const b of document.querySelectorAll('button[data-copy]')) {
+  b.addEventListener('click', async () => {
+   const t = document.getElementById(b.dataset.copy).textContent;
+   try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Select and copy'; }
+   setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+  });
+ }
+}
+</script>
+</body>
+</html>
