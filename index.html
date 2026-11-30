@@ -386,38 +386,32 @@ docker compose restart midpoint_server</pre>
   <div class="diff"><div>No E003 anywhere</div><i>→</i><div>User E003, role Engineering, AD account <b>enabled</b>, member of <b>GG_Engineering</b>, temporary password generated and emailed</div></div>
   <div class="figrow"><figure><img src="img/j-csv.jpg" alt="HR file with the new employee E003" loading="lazy"><figcaption>Figure 37 · HR file with the new employee E003</figcaption></figure><figure><img src="img/j-ad.jpg" alt="E003 created in AD automatically, enabled, in GG_Engineering" loading="lazy"><figcaption>Figure 38 · E003 created in AD automatically, enabled, in GG_Engineering</figcaption></figure></div>
   <h3>Temporary password sent by email notification</h3>
-  <p>The password is generated when the account is created (weak <i>Generate</i> mapping). An <b>account password notifier</b> then sends it to the new employee's email address. In the lab, the mail transport writes the messages to a file on the midPoint server, which plays the role of the mailbox. A second joiner, E004, was used to show it.</p>
-  <div class="codehead"><b>Notification configuration (System configuration)</b><button type="button" data-copy="c9">Copy</button></div><pre id="c9">&lt;notificationConfiguration&gt;
-  &lt;handler&gt;
-    &lt;accountPasswordNotifier&gt;
-      &lt;recipientExpression&gt;&lt;path&gt;$requestee/emailAddress&lt;/path&gt;&lt;/recipientExpression&gt;
-      &lt;transport&gt;file&lt;/transport&gt;
-    &lt;/accountPasswordNotifier&gt;
-  &lt;/handler&gt;
-&lt;/notificationConfiguration&gt;
-&lt;messageTransportConfiguration&gt;
-  &lt;file&gt;
-    &lt;name&gt;file&lt;/name&gt;
-    &lt;file&gt;/opt/midpoint/var/notifications.log&lt;/file&gt;
-  &lt;/file&gt;
-&lt;/messageTransportConfiguration&gt;</pre>
-  <div class="codehead"><b>Joiner E004 and reading the mailbox</b><button type="button" data-copy="c10">Copy</button></div><pre id="c10">echo &quot;E004,Lina,Haddad,lina.haddad@lab.local,Finance,Accountant,active&quot; &gt;&gt; ~/midpoint/csv/users.csv
-docker compose exec midpoint_server cat /opt/midpoint/var/notifications.log</pre>
-  <div class="figrow"><div class="pending">Screenshot coming · notification configuration saved in midPoint</div><div class="pending">Screenshot coming · notifications.log with the temporary password sent to lina.haddad@lab.local</div></div>
+  <p>The password is generated when the account is created (weak <i>Generate</i> mapping). An <b>account password notifier</b> then emails it to the new employee. For the lab, mail goes to <b>MailHog</b>, a test SMTP server run as a container next to midPoint (SMTP 1025, web inbox 8025), so every message can be read without a real mail server.</p>
+  <p style="font-size:13px;color:var(--mute)">This test was run on the second sub-team PC (moez.xyz); its figures are marked (moez.xyz).</p>
+  <div class="codehead"><b>MailHog test SMTP server on the midPoint Docker network</b><button type="button" data-copy="c9">Copy</button></div><pre id="c9">docker run -d --name mailhog --network &lt;midpoint-network&gt; -p 1025:1025 -p 8025:8025 mailhog/mailhog</pre>
+  <div class="scroll"><table class=""><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody><tr><td data-l="Setting">Mail transport</td><td data-l="Value"><code>mailmoez</code> · host <code>mailhog</code> · port 1025 · no TLS (lab only)</td></tr>
+<tr><td data-l="Setting">Default from</td><td data-l="Value"><code>midpoint@moez.xyz</code></td></tr>
+<tr><td data-l="Setting">Event handler</td><td data-l="Value">Account password notifier, recipient expression = the user's email address</td></tr>
+</tbody></table></div>
+  <div class="figrow"><figure><img src="img/n-mailhog.jpg" alt="MailHog container started on the midPoint network (moez.xyz)" loading="lazy"><figcaption>Figure 39 · MailHog container started on the midPoint network (moez.xyz)</figcaption></figure><figure><img src="img/n-transport.jpg" alt="Mail transport pointing to mailhog:1025 (moez.xyz)" loading="lazy"><figcaption>Figure 40 · Mail transport pointing to mailhog:1025 (moez.xyz)</figcaption></figure></div>
+  <div class="figrow"><figure><img src="img/n-notifier.jpg" alt="Account password notifier with its recipient expression (moez.xyz)" loading="lazy"><figcaption>Figure 41 · Account password notifier with its recipient expression (moez.xyz)</figcaption></figure><figure><img src="img/n-transport-list.jpg" alt="Mail transport mailmoez registered in the notification configuration (moez.xyz)" loading="lazy"><figcaption>Figure 42 · Mail transport mailmoez registered in the notification configuration (moez.xyz)</figcaption></figure></div>
+  <div class="codehead"><b>Joiner used for the test</b><button type="button" data-copy="c10">Copy</button></div><pre id="c10">echo &quot;E908,Salma,Baccouche,salma.baccouche908@lab.local,Sales,Sales Executive,active&quot; &gt;&gt; users.csv</pre>
+  <div class="figrow"><figure><img src="img/n-csv.jpg" alt="New employee E908 added to the HR file (moez.xyz)" loading="lazy"><figcaption>Figure 43 · New employee E908 added to the HR file (moez.xyz)</figcaption></figure><figure><img src="img/n-user.jpg" alt="User Salma created by the live sync, with her accounts (moez.xyz)" loading="lazy"><figcaption>Figure 44 · User Salma created by the live sync, with her accounts (moez.xyz)</figcaption></figure></div>
+  <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/n-inbox.jpg" alt="MailHog inbox: Account password notification sent by midpoint@moez.xyz to salma.baccouche908@lab.local (moez.xyz)" loading="lazy"><figcaption>Figure 45 · MailHog inbox: Account password notification sent by midpoint@moez.xyz to salma.baccouche908@lab.local (moez.xyz)</figcaption></figure></figure>
  </div>
 
  <div class="scen"><h3><span class="tag m">Mover</span>department Engineering → Finance</h3>
   <div class="codehead"><b>HR change</b><button type="button" data-copy="c7">Copy</button></div><pre id="c7">sed -i &#x27;/^E003,/s/,Engineering,/,Finance,/&#x27; ~/midpoint/csv/users.csv</pre>
   <div class="diff"><div>department Engineering · memberOf GG_Engineering</div><i>→</i><div>department <b>Finance</b> · memberOf <b>GG_Finance</b> only</div></div>
-  <div class="figrow"><figure><img src="img/m-csv.jpg" alt="HR file: E003 moved to Finance" loading="lazy"><figcaption>Figure 39 · HR file: E003 moved to Finance</figcaption></figure><figure><img src="img/m-ad.jpg" alt="AD: department updated, GG_Engineering removed, GG_Finance added" loading="lazy"><figcaption>Figure 40 · AD: department updated, GG_Engineering removed, GG_Finance added</figcaption></figure></div>
+  <div class="figrow"><figure><img src="img/m-csv.jpg" alt="HR file: E003 moved to Finance" loading="lazy"><figcaption>Figure 46 · HR file: E003 moved to Finance</figcaption></figure><figure><img src="img/m-ad.jpg" alt="AD: department updated, GG_Engineering removed, GG_Finance added" loading="lazy"><figcaption>Figure 47 · AD: department updated, GG_Engineering removed, GG_Finance added</figcaption></figure></div>
  </div>
 
  <div class="scen"><h3><span class="tag l">Leaver</span>status=inactive</h3>
   <div class="codehead"><b>HR change</b><button type="button" data-copy="c8">Copy</button></div><pre id="c8">sed -i &#x27;/^E003,/s/,active$/,inactive/&#x27; ~/midpoint/csv/users.csv</pre>
   <div class="diff"><div>Enabled True · memberOf GG_Finance</div><i>→</i><div>Enabled <b>False</b> · memberOf <b>{}</b> · kept 90 days for review</div></div>
-  <div class="figrow"><figure><img src="img/l-csv.jpg" alt="HR file: E003 status set to inactive" loading="lazy"><figcaption>Figure 41 · HR file: E003 status set to inactive</figcaption></figure><figure><img src="img/l-ad.jpg" alt="AD: account disabled, every group membership removed, object kept" loading="lazy"><figcaption>Figure 42 · AD: account disabled, every group membership removed, object kept</figcaption></figure></div>
+  <div class="figrow"><figure><img src="img/l-csv.jpg" alt="HR file: E003 status set to inactive" loading="lazy"><figcaption>Figure 48 · HR file: E003 status set to inactive</figcaption></figure><figure><img src="img/l-ad.jpg" alt="AD: account disabled, every group membership removed, object kept" loading="lazy"><figcaption>Figure 49 · AD: account disabled, every group membership removed, object kept</figcaption></figure></div>
   <p>The account is <b>disabled, not deleted</b>: the AD evidence above shows E003 still present with Enabled = False, and the <i>Delayed delete</i> rule keeps the disabled account <b>90 days</b> for review before midPoint deletes it.</p>
-  <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/l-90d.jpg" alt="Delayed delete: the disabled account is deleted only after 90 days" loading="lazy"><figcaption>Figure 43 · Delayed delete: the disabled account is deleted only after 90 days</figcaption></figure></figure>
+  <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/l-90d.jpg" alt="Delayed delete: the disabled account is deleted only after 90 days" loading="lazy"><figcaption>Figure 50 · Delayed delete: the disabled account is deleted only after 90 days</figcaption></figure></figure>
  </div>
 
  <h3>Why it works</h3>
@@ -433,8 +427,10 @@ docker compose exec midpoint_server cat /opt/midpoint/var/notifications.log</pre
 <section class="band" id="mining"><div class="wrap">
  <h2>Role mining confirms the catalog matches real access</h2>
  <p>An attribute-based role analysis session (<b>RoleMining-Departments</b>) was run on the HR employees only (<code>name startsWith "E"</code>). Thresholds were lowered to 2 users and 1 role because the test population is three people.</p>
- <div class="figrow"><figure><img src="img/rm-type.jpg" alt="Categorization approach: attribute based" loading="lazy"><figcaption>Figure 44 · Categorization approach: attribute based</figcaption></figure><figure><img src="img/rm-cluster.jpg" alt="Clustering settings: 80 % similarity, 2 users, 1 role" loading="lazy"><figcaption>Figure 45 · Clustering settings: 80 % similarity, 2 users, 1 role</figcaption></figure></div>
- <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/rm-result.jpg" alt="Session closed: 1 cluster of 2 users, no redundant role found" loading="lazy"><figcaption>Figure 46 · Session closed: 1 cluster of 2 users, no redundant role found</figcaption></figure></figure>
+ <div class="figrow"><figure><img src="img/rm-type.jpg" alt="Categorization approach: attribute based" loading="lazy"><figcaption>Figure 51 · Categorization approach: attribute based</figcaption></figure><figure><img src="img/rm-cluster.jpg" alt="Clustering settings: 80 % similarity, 2 users, 1 role" loading="lazy"><figcaption>Figure 52 · Clustering settings: 80 % similarity, 2 users, 1 role</figcaption></figure></div>
+ <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/rm-result.jpg" alt="Session closed: 1 cluster of 2 users, no redundant role found" loading="lazy"><figcaption>Figure 53 · Session closed: 1 cluster of 2 users, no redundant role found</figcaption></figure></figure>
+ <p>The same analysis was also run on the second sub-team PC with a larger population of <b>53 users and 14 roles</b>, which gives a more realistic picture of the access distribution:</p>
+ <div class="figrow"><figure><img src="img/rm-dist.jpg" alt="Access distribution: 53 users, 14 roles, 82 role assignments, 1.55 roles per user (moez.xyz)" loading="lazy"><figcaption>Figure 54 · Access distribution: 53 users, 14 roles, 82 role assignments, 1.55 roles per user (moez.xyz)</figcaption></figure><figure><img src="img/rm-chart.jpg" alt="Access rights distribution statistics (moez.xyz)" loading="lazy"><figcaption>Figure 55 · Access rights distribution statistics (moez.xyz)</figcaption></figure></div>
  <p>The session found one cluster and a possible reduction of 0 %: the Engineering and Finance roles already match the real group memberships, so there is nothing to merge. On a production AD with hundreds of users, the same session would surface recurring group combinations to turn into new business roles, which is how the catalog is bootstrapped.</p>
 </div></section>
 
@@ -456,8 +452,8 @@ docker compose exec midpoint_server cat /opt/midpoint/var/notifications.log</pre
 <tr><td data-l="Statement">LdapConnector</td><td data-l="Our lab">AdLdapConnector, same bundle</td><td data-l="Reason">Native AD passwords and account disable</td></tr>
 </tbody></table></div>
  <h3>Evidence of the troubleshooting</h3>
- <div class="figrow"><figure><img src="img/ad-bind-error.jpg" alt="Bind refused before the fix: LDAP error 49, data 52e (invalid credentials)" loading="lazy"><figcaption>Figure 47 · Bind refused before the fix: LDAP error 49, data 52e (invalid credentials)</figcaption></figure><figure><img src="img/pwd-reset.jpg" alt="Fix: service account password reset and account enabled on the DC" loading="lazy"><figcaption>Figure 48 · Fix: service account password reset and account enabled on the DC</figcaption></figure></div>
- <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/conflict.jpg" alt="DN conflict CN=$input before the DN mapping was rewritten in MEL" loading="lazy"><figcaption>Figure 49 · DN conflict CN=$input before the DN mapping was rewritten in MEL</figcaption></figure></figure>
+ <div class="figrow"><figure><img src="img/ad-bind-error.jpg" alt="Bind refused before the fix: LDAP error 49, data 52e (invalid credentials)" loading="lazy"><figcaption>Figure 56 · Bind refused before the fix: LDAP error 49, data 52e (invalid credentials)</figcaption></figure><figure><img src="img/pwd-reset.jpg" alt="Fix: service account password reset and account enabled on the DC" loading="lazy"><figcaption>Figure 57 · Fix: service account password reset and account enabled on the DC</figcaption></figure></div>
+ <figure style="max-width:760px;margin:16px auto 0"><figure><img src="img/conflict.jpg" alt="DN conflict CN=$input before the DN mapping was rewritten in MEL" loading="lazy"><figcaption>Figure 58 · DN conflict CN=$input before the DN mapping was rewritten in MEL</figcaption></figure></figure>
 </div></section>
 
 <footer class="band top"><div class="wrap">IAM project · Lab 2 Identity Governance Implementation · Group G2 · ESPRIT 4CCE19 2026–2027</div></footer>
